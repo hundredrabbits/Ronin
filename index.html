@@ -1351,13 +1351,14 @@ function Library (client) {
     const out = new Uint8ClampedArray(rect.w * 4 * rect.h)
     for (let i = 0, outer = img.data.length; i < outer; i++) { // bytes
       const ix = Math.floor(i / 4) % rect.w; const iy = Math.floor((i / 4) / rect.w)
-      let acc = 0.0
+      let acc = 0.0; let edge = false
       for (let k = 0, inner = kw * kh; k < inner; k++) { // kernel
         const kx = (k % kw); const ky = (Math.floor(k / kw))
         const x = Math.ceil(ix + kx - kw / 2); const y = Math.ceil(iy + ky - kh / 2)
-        if (x < 0 || x >= rect.w || y < 0 || y >= rect.h) continue // edge case
+        if (x < 0 || x >= rect.w || y < 0 || y >= rect.h) { edge = true; break } // edge case
         acc += img.data[x * 4 + y * rect.w * 4 + i % 4] * kernel[kx][ky] / sigma
       }
+      if (edge) { out[i] = img.data[i]; continue }
       out[i] = acc
       if (i % 4 === 3) out[i] = 255
     }
